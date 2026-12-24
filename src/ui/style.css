@@ -4,6 +4,7 @@
   --flame: #ef9430;
   --blood: #a5301f;
   --soot: #050302;
+  --map: min(27rem, 40vw);
   --serif: 'IM Fell English', Georgia, serif;
   --caps: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
   --mono: 'Share Tech Mono', ui-monospace, Consolas, monospace;
@@ -40,7 +41,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--flame); out
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 1.1rem;
   padding: max(1.25rem, env(safe-area-inset-top)) 1.5rem;
   text-align: center;
@@ -49,6 +50,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--flame); out
 }
 .screen.solid { background: radial-gradient(ellipse at 50% 60%, #130b06, var(--soot) 70%); }
 .screen.veil { background: rgb(5 3 2 / 0.86); }
+.title:has(~ .veil), .hud:has(~ .veil) { visibility: hidden; }
 .screen h1, .screen h2 { font-family: var(--caps); font-weight: 400; margin: 0; line-height: 0.95; text-wrap: balance; }
 .screen h2 { font-size: clamp(2.2rem, 6vw, 4rem); }
 .screen p { margin: 0; max-width: 34rem; font-size: 1.15rem; line-height: 1.5; text-wrap: pretty; }
@@ -67,6 +69,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--flame); out
 }
 .choice:hover:not(:disabled), .choice:focus-visible { color: var(--flame); translate: 0.4rem 0; text-shadow: 0 0 24px rgb(239 148 48 / 0.55); }
 .choice:disabled { color: #5b4f35; cursor: default; }
+.title .choice { text-align: left; }
 .choice small { display: block; font-family: var(--serif); font-size: 0.95rem; color: var(--wax-dim); }
 .choice:disabled small { color: #5b4f35; }
 
@@ -130,9 +133,11 @@ input[type='checkbox'] { width: 1.5rem; height: 1.5rem; accent-color: var(--flam
 .hint.show { opacity: 0.85; }
 
 .caption { position: absolute; left: 50%; bottom: 5.2rem; translate: -50% 0; width: min(44rem, 86vw); text-align: center; font-family: var(--serif); font-size: 1.3rem; line-height: 1.4; color: #f0e2b8; text-shadow: 0 0 10px #000, 0 0 4px #000, 0 1px 3px #000; }
+/* With the monitor up, words keep clear of the map. */
+.hud:has(.feed:not([hidden])) .caption { left: 1.6rem; bottom: 9.4rem; translate: none; width: min(34rem, 100vw - var(--map) - 5rem); text-align: left; }
 .caption .who { color: var(--flame); font-family: var(--caps); }
 .caption.eerie { font-style: italic; }
-.mute { position: absolute; top: 1.2rem; left: 1.6rem; font-family: var(--mono); font-size: 1rem; padding: 0.55rem 0.8rem; border: 1px solid rgb(226 205 147 / 0.4); background: rgb(12 7 4 / 0.55); }
+.mute { position: absolute; top: 1.2rem; left: 50%; translate: -50% 0; font-family: var(--mono); font-size: 1rem; padding: 0.55rem 0.8rem; border: 1px solid rgb(226 205 147 / 0.4); background: rgb(12 7 4 / 0.55); }
 .mute:hover { border-color: var(--flame); }
 
 .toast { position: absolute; top: 21%; left: 50%; translate: -50% 0; width: min(36rem, 88vw); text-align: center; font-family: var(--serif); font-size: 1.2rem; line-height: 1.4; }
@@ -144,7 +149,7 @@ input[type='checkbox'] { width: 1.5rem; height: 1.5rem; accent-color: var(--flam
 .feed .label small { display: block; font-size: 0.95rem; color: var(--wax-dim); }
 .feed .rec { color: #d5482c; animation: blink 1.4s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-.map { position: absolute; right: 1.4rem; bottom: 4.4rem; width: min(27rem, 40vw); }
+.map { position: absolute; right: 1.4rem; bottom: 4.4rem; width: var(--map); }
 .map svg { display: block; width: 100%; overflow: visible; }
 .map .cell { cursor: pointer; pointer-events: auto; }
 .map .cell rect { fill: rgb(14 9 5 / 0.78); stroke: #a89058; stroke-width: 1.6; }
@@ -185,22 +190,33 @@ input[type='checkbox'] { width: 1.5rem; height: 1.5rem; accent-color: var(--flam
 .over .tip { border-top: 1px solid rgb(160 140 92 / 0.35); padding-top: 1rem; margin-top: 0.3rem; color: var(--wax-dim); }
 .row { display: flex; flex-wrap: wrap; gap: 0.4rem 2.2rem; justify-content: center; margin-top: 0.8rem; }
 .ending { justify-content: flex-end; padding-bottom: 7vh; background: linear-gradient(0deg, rgb(5 3 2 / 0.94), rgb(5 3 2 / 0) 65%); }
+/* The scene is seen on its own before the words come up over it. */
+.ending.fade { animation-delay: 3.5s; }
 .ending h2 { font-size: clamp(2.2rem, 5.5vw, 4rem); }
 
 @media (max-height: 560px) {
   .title h1 { margin-bottom: 0.7rem; font-size: 3.4rem; }
   .title footer { margin-top: 0.6rem; }
   .choice { font-size: 1.3rem; }
-  .map { width: min(18rem, 40vw); bottom: 3.6rem; }
+  :root { --map: min(18rem, 40vw); }
+  .map { bottom: 3.6rem; }
+  .toast { left: 1.8rem; top: 5rem; translate: none; width: 48vw; font-size: 1.05rem; text-align: left; }
+  .toast b { font-size: 1.7rem; }
   .map text { font-size: 15px; }
-  .caption { font-size: 1.05rem; bottom: 4.2rem; }
+  .caption { font-size: 1.05rem; bottom: 5rem; width: min(44rem, 56vw); }
   .clock { font-size: 1.4rem; }
   .pause { top: 2.6rem; }
 }
 @media (max-aspect-ratio: 4 / 5) {
-  .map { width: min(24rem, 88vw); bottom: 9rem; }
+  :root { --map: min(24rem, 88vw); }
+  .map { bottom: 9rem; }
+  .flood { bottom: 4.6rem; }
+  .hud .caption, .hud:has(.feed:not([hidden])) .caption { left: 1.6rem; bottom: auto; top: 8rem; translate: none; width: calc(100vw - 3.2rem); }
   .title { justify-content: flex-end; padding-bottom: 6vh; background: linear-gradient(0deg, rgb(5 3 2 / 0.92), rgb(5 3 2 / 0) 75%); }
-  .flip { width: 44vw; }
+  .flip { left: auto; right: 0.8rem; translate: none; width: 48vw; }
+  .pad.lm { bottom: 4.6rem; }
+  .mute { left: 1.8rem; top: 4.6rem; translate: none; }
+  .toast { top: 15.5rem; }
   .panel dl { grid-template-columns: 1fr; gap: 0.1rem; }
   .panel dd { margin-bottom: 0.6rem; }
 }

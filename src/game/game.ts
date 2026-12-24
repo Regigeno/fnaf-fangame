@@ -11,6 +11,9 @@ type State = 'boot' | 'title' | 'intro' | 'night' | 'scare' | 'over' | 'six' | '
 
 const STEP = 1 / 60;
 const MAX_YAW = 0.98;
+/** How far out the cursor must be, 0 centre to 1 edge, before it turns the chair. */
+const EDGE = 0.5;
+const clamp = (v: number) => Math.min(1, Math.max(-1, v));
 
 /** How each room sounds from the desk: level, pan, muffling. */
 const HEARD: Record<Node, { gain: number; pan: number; muffle: number }> = {
@@ -40,7 +43,8 @@ export class Game {
 
   private aimX = 0;
   private aimY = 0;
-  private keyLook = 0;
+  /** Where the chair is turned, -1 left door to 1 right door. It stays put until pushed. */
+  private turn = 0;
   private lean = 0;
   private wantMonitor = false;
   private readonly held = new Set<string>();
@@ -119,7 +123,7 @@ export class Game {
       this.wantMonitor = false;
       this.lean = 0;
       this.acc = 0;
-      this.aimX = this.aimY = this.keyLook = 0;
+      this.aimX = this.aimY = this.turn = 0;
       this.pointerHold = null;
       this.uiHold = { hall: null, flood: false };
       this.hallWas = { L: false, R: false };
@@ -177,12 +181,16 @@ export class Game {
       this.ui.fatal('The house went dark', 'Your browser dropped the graphics device. Reload to sit back down.');
     });
 
+    let tap: { x: number; y: number } | null = null;
     const at = (e: PointerEvent) => [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2] as const;
     addEventListener('pointermove', (e) => {
       const [x, y] = at(e);
+      if (e.pointerType === 'touch') {
+        if (e.target === canvas) this.turn = clamp(this.turn - (e.movementX / innerWidth) * 3.2 * this.save.settings.sensitivity);
+        return;
+      }
       this.aimX = x;
       this.aimY = y;
-      this.keyLook = 0;
       if (this.state === 'night' && !this.paused && this.view.mode === 'office') canvas.classList.toggle('hot', this.view.pickOffice(x, y) !== null);
       else canvas.classList.remove('hot');
     });
@@ -195,8 +203,17 @@ export class Game {
         this.sim.setFlood(true);
         this.tryCandle(x, y);
       } else if (this.view.mode === 'office') {
-        this.press(this.view.pickOffice(x, y));
+        if (e.pointerType === 'touch') tap = { x: e.clientX, y: e.clientY };
+        else this.press(this.view.pickOffice(x, y));
       }
+    });
+    // A finger may be starting a drag, so a touch only counts as a press if it lifts where it landed.
+    canvas.addEventListener('pointerup', (e) => {
+      const t = tap;
+      tap = null;
+      if (!t || this.state !== 'night' || this.paused || this.view.mode !== 'office' || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 12) return;
+      const id = this.view.pickOffice(...at(e));
+      if (id !== 'hallL' && id !== 'hallR') this.press(id);
     });
     for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => (this.pointerHold = null));
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -667,14 +684,15 @@ export class Game {
     }
 
     // Looking around.
-    if (this.held.has('ArrowLeft')) this.keyLook = Math.max(-1, this.keyLook - dt * 3);
-    if (this.held.has('ArrowRight')) this.keyLook = Math.min(1, this.keyLook + dt * 3);
-    const ax = this.keyLook || this.aimX;
-    const dead = 0.12;
-    const mag = Math.max(0, Math.abs(ax) - dead) / (1 - dead);
+    // The cursor only turns the chair near the edges, so the view holds still while aiming at a button.
+    const arrows = Number(this.held.has('ArrowRight')) - Number(this.held.has('ArrowLeft'));
+    if (arrows) this.aimX = 0;
+    const edge = Math.sign(this.aimX) * Math.min(1, Math.max(0, Math.abs(this.aimX) - EDGE) / (0.9 - EDGE));
+    if (this.wantMonitor) this.turn = 0;
+    else this.turn = clamp(this.turn + (arrows || edge) * dt * 3.4 * this.save.settings.sensitivity);
     const st = o.state;
-    st.yaw = Math.sign(ax) * Math.min(1, mag * 1.25 * this.save.settings.sensitivity) * MAX_YAW;
-    st.pitch = this.keyLook ? 0 : this.aimY * 0.2;
+    st.yaw = this.turn * MAX_YAW;
+    st.pitch = this.aimY * 0.2;
     st.lean = this.lean;
     st.doors.L = sim.doors.L;
     st.doors.R = sim.doors.R;

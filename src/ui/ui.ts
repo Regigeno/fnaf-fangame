@@ -40,6 +40,10 @@ const CELLS: Record<Cam, [number, number, number, number, string]> = {
   flue: [122, 104, 56, 72, '8 Flue'],
 };
 
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+/** A button label with its key, which means nothing on a phone. */
+const keyed = (text: string, key: string) => (TOUCH ? text : `${text} [${key}]`);
+
 export interface HudHandlers {
   flip(): void;
   cam(c: Cam): void;
@@ -131,12 +135,19 @@ export class UI {
     const row = (t: string, ...d: (Node | string)[]) => [h('dt', {}, t), h('dd', {}, ...d)];
     this.overlay(h('div', { class: 'screen veil on' }, h('div', { class: 'panel' },
       h('h2', {}, 'How to last until six'),
-      h('dl', {},
+      h('dl', {}, ...(TOUCH ? [
+        ...row('Look', 'Drag left or right.'),
+        ...row('Doors', 'Tap the Door buttons.'),
+        ...row('Hall lights', 'Hold the Light buttons.'),
+        ...row('Monitor', 'Tap Monitor, then tap a room on the map.'),
+        ...row('Light', 'Lamp switches the desk lamp. On the monitor, hold the picture for the floodlight.'),
+      ] : [
         ...row('Look', 'Move the mouse to the edges, or use ', k('\u2190'), ' ', k('\u2192'), '.'),
         ...row('Doors', k('Q'), ' left, ', k('E'), ' right. Or click the red buttons.'),
         ...row('Hall lights', 'Hold ', k('A'), ' left, ', k('D'), ' right. Or hold the amber buttons.'),
         ...row('Monitor', k('Space'), ' to raise and lower. ', k('1'), '\u2013', k('8'), ' or the map to change camera.'),
         ...row('Light', k('F'), '. At the desk it switches the lamp. On the monitor, hold it (or hold the mouse on the picture) for the floodlight.'),
+      ]),
         ...row('Power', 'The candle on your desk is your power. Everything you use burns it faster.'),
       ),
       h('dl', {},
@@ -230,7 +241,7 @@ export class UI {
     svg.append(s('g', { class: 'you' }, s('rect', { x: 102, y: 206, width: 96, height: 42 }), you));
 
     const label = h('div', { class: 'label' });
-    const flood = holdable(h('button', { class: 'flood on' }, 'Hold: floodlight [F]'), on.flood);
+    const flood = holdable(h('button', { class: 'flood on' }, keyed('Hold: floodlight', 'F')), on.flood);
     const feed = h('div', { class: 'feed', hidden: true }, label, flood, h('div', { class: 'map' }, svg));
     const pad = (cls: 'dl' | 'dr' | 'hl' | 'hr' | 'lm', text: string, press?: () => void, hold?: (d: boolean) => void) => {
       const b = h('button', { class: `pad on ${cls}` }, text);
@@ -248,13 +259,13 @@ export class UI {
       pad('lm', 'Lamp', () => on.lamp()),
     );
     this.parts = {
-      clock: h('div', { class: 'clock' }), power: h('div', { class: 'power' }), flip: h('button', { class: 'flip on', click: () => on.flip() }, 'Monitor [Space]'),
-      caption: h('div', { class: 'caption', 'aria-live': 'polite' }), mute: h('button', { class: 'mute on', hidden: true, click: () => on.mute() }, 'Hang up [M]'),
+      clock: h('div', { class: 'clock' }), power: h('div', { class: 'power' }), flip: h('button', { class: 'flip on', click: () => on.flip() }, keyed('Monitor', 'Space')),
+      caption: h('div', { class: 'caption', 'aria-live': 'polite' }), mute: h('button', { class: 'mute on', hidden: true, click: () => on.mute() }, keyed('Hang up', 'M')),
       toast: h('div', { class: 'toast', hidden: true }), feed, label, flood, pads,
       hintL: h('div', { class: 'hint l' }, '[Q] door', h('br'), '[A] hall light'), hintR: h('div', { class: 'hint r' }, 'door [E]', h('br'), 'hall light [D]'),
     };
     const p = this.parts;
-    this.hud = h('div', { class: 'hud' }, feed, p.clock, p.power, p.hintL, p.hintR, p.caption, p.toast, p.mute, pads, p.flip, h('button', { class: 'pause on', click: () => on.pause() }, 'Pause [Esc]'));
+    this.hud = h('div', { class: 'hud' }, feed, p.clock, p.power, p.hintL, p.hintR, p.caption, p.toast, p.mute, pads, p.flip, h('button', { class: 'pause on', click: () => on.pause() }, keyed('Pause', 'Esc')));
     this.root.append(this.hud);
     this.shown = '';
   }
@@ -278,7 +289,7 @@ export class UI {
     p.flip.hidden = v.blackout;
     p.pads.hidden = v.blackout || v.monitor;
     p.feed.hidden = !v.monitor;
-    p.flip.textContent = v.monitor ? 'Lower monitor [Space]' : 'Monitor [Space]';
+    p.flip.textContent = keyed(v.monitor ? 'Lower monitor' : 'Monitor', 'Space');
     p.flood.classList.toggle('lit', v.flood);
     if (v.monitor) {
       p.label.replaceChildren(CAM_NAMES[v.cam], h('small', {}, `CAM ${CAMS.indexOf(v.cam) + 1} `, h('span', { class: 'rec' }, '\u25cf REC')));
