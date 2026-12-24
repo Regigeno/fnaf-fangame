@@ -22,6 +22,7 @@ let scene = 'menu'
 let night, panel, caption, captionUntil, lastFrame
 let sceneTime = 0
 let lastNoise = 0
+let tapeUntil = 0
 let selected = 0
 let loaded = false
 let failure = false
@@ -134,6 +135,7 @@ function cue(action, side) {
 
 function start() {
   night = new Night(cue)
+  tapeUntil = 0
   text('#loading', 'Stay alive until 6 AM')
   caption = 'Watch both halls · Check CAM 02 often'
   captionUntil = 6
@@ -177,7 +179,11 @@ function act(action, index) {
     audio.play('select')
     openPanel(action === 'pause' ? 'paused' : action)
   } else if (scene === 'play' && !dialog.open) {
-    night.control(action, index)
+    if (action === 'tape' && night.power && night.time >= tapeUntil) {
+      tapeUntil = night.time + 8
+      audio.play('tune')
+      audio.play('ambient')
+    } else night.control(action, index)
     render()
   }
 }
@@ -247,11 +253,13 @@ function feed() {
   if (actor.hidden) return
   const host = vault ? '/moth.webp' : '/sol.webp'
   if (actor.getAttribute('src') !== host) actor.src = host
+  const close = night.moveAt - night.time < 3
   const [left, top, width] = [
-    [49, 12, 19.5], [49, 15 - moth * 23, 17 + moth ** 2 * 75],
-    [51, 12, 29], [51, 12, 29],
+    [49, 8, 16.7], [49, 10 - moth * 14, 15.5 + moth ** 2 * 80],
+    close ? [48, 7, 35] : [55, 10, 18],
+    close ? [50, 7, 35] : [43, 10, 18],
   ][camera]
-  actor.style.cssText = `left:${left}%;top:${top}%;width:${width}%`
+  actor.style.cssText = `left:${left}%;top:${top}%;width:${width}%;height:${width * 3.45}%`
   if (vault) {
     const percentage = `${Math.ceil(moth * 100)}%`
     text('#tracking span', percentage)
@@ -260,6 +268,7 @@ function feed() {
 }
 
 const tapes = ['Do not air\nTape 08', 'Last show\n09.08.89', 'Mono fault\nUse lights', 'We recorded\nthis tomorrow', 'The audience\nis still here', 'Smile.\nYou’re live.']
+const archive = ['Tape 08\n09.08.89', 'Sol went\noff script.', 'He said my\nreal name.', 'I never\ntold him.']
 
 function office() {
   const { sol, side, doors: shut, lamps: lit, moth, hour, time } = night
@@ -274,8 +283,10 @@ function office() {
   }
   $('#visitor').hidden = sol !== 'door' || !lit[side]
   $('#visitor').classList.toggle('right', side === 1)
-  $('#crt').classList.toggle('haunted', moth > .51)
-  text('#crt span', moth > .51 ? '' : time % 15 < 5 ? tapes[hour] : '')
+  const haunted = moth > .51 && time >= tapeUntil
+  $('#crt').classList.toggle('haunted', haunted)
+  const message = time < tapeUntil ? archive[Math.floor(4 - (tapeUntil - time) / 2)] : time % 15 < 5 ? tapes[hour] : ''
+  text('#crt span', haunted ? '' : message)
 }
 
 function render() {
