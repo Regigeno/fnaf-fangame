@@ -25,6 +25,12 @@ export class Night {
 
   get hour() { return Math.floor(this.time / HOUR) }
 
+  get solCamera() {
+    if (this.sol === 'stage') return 0
+    if (this.sol === 'hall') return 2 + this.side
+    return -1
+  }
+
   get drain() {
     return .206 + this.doors.filter(Boolean).length * .54
       + this.lamps.filter(Boolean).length * .26 + (this.monitor ? .16 : 0)
@@ -72,13 +78,14 @@ export class Night {
         this.side = this.random() < .5 ? 0 : 1
         this.sol = 'hall'
         this.moveAt = time + 7.5 - hour * .71 + this.random() * 3
-        this.emit('steps', this.side)
+        this.emit('steps', hour < 2 ? this.side : undefined)
         break
       case 'hall':
         this.sol = 'door'
         this.stunned = false
-        this.moveAt = time + 5.6 - hour * .46
-        this.emit('knock', side)
+        this.moveAt = time + 5.6 - hour * .34
+        // The stereo relay fails at 2 AM. Track Sol visually after that.
+        this.emit('knock', hour < 2 ? side : undefined)
         break
       case 'door':
         this.result = 'sol'
@@ -141,6 +148,7 @@ export class Night {
       if (before < .86 && this.moth >= .86) this.emit('screech')
       if (this.moth >= 1) this.result = 'moth'
     }
+    if (this.monitor && this.camera === this.solCamera) this.moveAt += dt * .5
     if (!this.result) this.updateSol()
   }
 }

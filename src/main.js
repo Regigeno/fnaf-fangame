@@ -19,7 +19,9 @@ const hints = {
   dawn: 'The morning crew is here. Both hosts are back on set. Neither was plugged in.',
 }
 let scene = 'menu'
-let night, panel, caption, captionUntil, sceneTime, lastFrame, lastNoise = 0
+let night, panel, caption, captionUntil, lastFrame
+let sceneTime = 0
+let lastNoise = 0
 let selected = 0
 let loaded = false
 let failure = false
@@ -113,15 +115,16 @@ function cue(action, side) {
   audio.play(action, side)
   const place = sides[side]
   const messages = {
-    steps: `Heavy steps · ${place} hall`, knock: `Three knocks · ${place}`,
+    steps: place ? `Heavy steps · ${place} hall` : 'Heavy steps · Check the halls',
     rattle: `${place} shutter rattling`, clear: `${place} hall clear`,
     reveal: `Sol · ${place} door`, flutter: 'Wings in the tape vault',
     screech: 'Shrieking on channel 02', reset: 'Tape vault quiet',
-    low: 'Low battery', blackout: 'Power lost', hour: `Station bell · ${night.hour} AM`,
+    low: 'Low battery', blackout: 'Power lost',
+    hour: night.hour === 2 ? 'Stereo lost · Use lights to locate Sol' : `Station bell · ${night.hour} AM`,
   }
   if (messages[action]) {
     caption = messages[action]
-    captionUntil = night.time + 2.6
+    captionUntil = night.time + (action === 'hour' ? 4 : 2.6)
   }
   if (action === 'monitor' || action === 'tune' ||
     (night.monitor && ['steps', 'knock', 'clear'].includes(action))) animate(app, 'burst')
@@ -131,6 +134,7 @@ function cue(action, side) {
 
 function start() {
   night = new Night(cue)
+  text('#loading', 'Stay alive until 6 AM')
   caption = 'Watch both halls · Check CAM 02 often'
   captionUntil = 6
   show('intro')
@@ -229,7 +233,7 @@ function text(selector, value) {
 }
 
 function feed() {
-  const { camera, sol, side, moth } = night
+  const { camera, solCamera, moth } = night
   const vault = camera === 1
   const room = $('#room')
   const actor = $('#actor')
@@ -239,13 +243,13 @@ function feed() {
     button.setAttribute('aria-pressed', camera === i)
     button.classList.toggle('danger', i === 1 && !vault && moth >= .65)
   })
-  actor.hidden = !vault && !(camera === 0 && sol === 'stage') && !(camera === side + 2 && sol === 'hall')
+  actor.hidden = !vault && camera !== solCamera
   if (actor.hidden) return
   const host = vault ? '/moth.webp' : '/sol.webp'
   if (actor.getAttribute('src') !== host) actor.src = host
   const [left, top, width] = [
-    [49, 12, 19.5], [49, 19 - moth * 24, 22 + moth ** 2 * 68],
-    [45, 12, 29], [56, 12, 29],
+    [49, 12, 19.5], [49, 15 - moth * 23, 17 + moth ** 2 * 75],
+    [51, 12, 29], [51, 12, 29],
   ][camera]
   actor.style.cssText = `left:${left}%;top:${top}%;width:${width}%`
   if (vault) {
@@ -255,12 +259,14 @@ function feed() {
   }
 }
 
+const tapes = ['Do not air\nTape 08', 'Last show\n09.08.89', 'Mono fault\nUse lights', 'We recorded\nthis tomorrow', 'The audience\nis still here', 'Smile.\nYou’re live.']
+
 function office() {
-  const { sol, side, doors: shut, lamps: lit } = night
+  const { sol, side, doors: shut, lamps: lit, moth, hour, time } = night
   for (let i = 0; i < 2; i++) {
     halls[i].classList.toggle('lit', !!lit[i])
     halls[i].classList.toggle('shut', shut[i])
-    banks[i].classList.toggle('warn', sol === 'door' && side === i)
+    banks[i].classList.toggle('warn', sol === 'door' && (hour >= 2 && !lit[side] || side === i))
     doors[i].setAttribute('aria-pressed', shut[i])
     text(`.bank:nth-child(${i + 1}) button span`, shut[i] ? 'Open' : 'Shut')
     lamps[i].setAttribute('aria-pressed', !!lit[i])
@@ -268,6 +274,8 @@ function office() {
   }
   $('#visitor').hidden = sol !== 'door' || !lit[side]
   $('#visitor').classList.toggle('right', side === 1)
+  $('#crt').classList.toggle('haunted', moth > .51)
+  text('#crt span', moth > .51 ? '' : time % 15 < 5 ? tapes[hour] : '')
 }
 
 function render() {
@@ -287,7 +295,9 @@ function render() {
   text('#usage span', '▮'.repeat(power ? Math.ceil(night.drain * 4) : 0))
   let warning = ''
   if (power && moth >= .65 && !(monitor && camera === 1)) warning = 'CAM 02 · Interference'
-  if (power && sol === 'door' && prefs.captions) warning = `Knocking · ${sides[side]} shutter`
+  if (power && sol === 'door' && prefs.captions) {
+    warning = hour < 2 || night.lamps[side] ? `Shut ${sides[side]} shutter` : 'Knocking · Check lights'
+  }
   text('#alert', warning)
   text('#caption', prefs.captions && time < captionUntil && !(warning && sol === 'door') ? caption : '')
   if (monitor) feed()
@@ -329,15 +339,16 @@ function frame(now) {
     show('end')
     animate(app, 'burst')
   }
-  if (now - lastNoise > 80 && (!prefs.reduce || !lastNoise)) {
+  if (now - lastNoise > 80) {
     lastNoise = now
+    if (scene === 'play') mix()
+    if (prefs.reduce) return
     const line = Math.floor(Math.random() * ctx.canvas.height)
     for (let i = 0; i < pixels.length; i++) {
       const bright = Math.abs(line - Math.floor(i / ctx.canvas.width)) < 1
       pixels[i] = 0xff000000 | (Math.random() * (bright ? 255 : 166) | 0) * 0x10101
     }
     ctx.putImageData(snow, 0, 0)
-    if (scene === 'play') mix()
   }
 }
 requestAnimationFrame(frame)

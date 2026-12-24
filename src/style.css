@@ -50,6 +50,7 @@ img { pointer-events: none; }
   top: 48%;
   left: 78%;
   transform: translate(-50%,-50%);
+  mask: linear-gradient(transparent, black 9% 85%, transparent);
   animation: drift 15s ease-in-out infinite alternate;
 }
 @keyframes drift {
@@ -209,8 +210,38 @@ button.primary { background: #be2724; border-color: #fa3936; }
 .hall.lit { background-image: url(/office/lit.webp); }
 .hall.shut { background-image: url(/office/closed.webp); }
 #visitor, #actor { position: absolute; transform: translateX(-50%); }
-#visitor { width: 22%; left: 16%; top: 22%; filter: brightness(.63) saturate(.5); }
-#visitor.right { left: 84%; transform: translateX(-50%) scaleX(-1); }
+#visitor {
+  width: 19%; left: 14.6%; top: 27.5%;
+  clip-path: polygon(9% 0, 90% 0, 90% 63%, 60% 67%, 60% 76%, 11% 76%);
+  filter: brightness(.68) saturate(.53);
+  mask: linear-gradient(black 56%, transparent 77%);
+}
+#visitor.right { left: 85.4%; transform: translateX(-50%) scaleX(-1); }
+#crt {
+  position: absolute;
+  top: 43%; left: 50.7%; width: 12%; height: 14.6%;
+  display: grid; place-items: center;
+  border-radius: 13%;
+  overflow: hidden;
+  white-space: pre-line;
+  font-size: min(1.14vw,2vh);
+  color: #b7e6eb;
+  text-shadow: 1px 0 4px #93d4ff;
+  text-align: center;
+  transform: rotate(.8deg);
+  opacity: .83;
+}
+#crt::after {
+  content: ''; position: absolute; width: 100%; height: 36%;
+  background: linear-gradient(transparent, #b5ddff29);
+  animation: roll 3s linear infinite;
+}
+#crt.haunted {
+  background: url(/mothkill.webp) center 33% / cover;
+  filter: grayscale(1) sepia(.4) hue-rotate(135deg);
+  animation: signal 1.1s steps(3) infinite;
+}
+@keyframes signal { 30% { opacity: .41; } 78% { opacity: .68; } }
 #flicker { background: black; opacity: 0; }
 #office.blink #flicker { animation: flick .48s steps(1); }
 @keyframes flick { 18%, 59% { opacity: .63; } 42%,76% { opacity: .13; } }
@@ -298,7 +329,7 @@ kbd { font: .8em var(--mono); color: #adb1b4; }
 .reduced *, .reduced *::after { animation: none !important; transition: none !important; }
 .reduced #snow { opacity: .045; }
 @media (max-aspect-ratio: 1/1) {
-  .menu-body { font-size: min(17vw,13vh); left: 10%; top: 61%; }
+  .menu-body { font-size: min(21vw,13vh); left: 10%; top: 61%; }
   .hero { width: 105vw; top: 29%; left: 68%; }
   .shade { background: linear-gradient(#0006,transparent 18%, #03040638 31%, #030406e8 60%, #030406 96%); }
   nav { font-size: max(.26em,18px); }
