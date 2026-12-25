@@ -1,0 +1,33 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #050508;
+  overflow: hidden;
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 40%, #0b0b12 0%, #050508 70%);
+}
+
+#game {
+  display: block;
+  image-rendering: auto;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
+  cursor: default;
+}
+
+#game.clickable {
+  cursor: pointer;
+}

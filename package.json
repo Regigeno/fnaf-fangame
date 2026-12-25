@@ -1,0 +1,11 @@
+{
+  "name": "night-shift-collection",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A Vercel-ready collection of original FNAF-inspired night-shift games.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs"
+  }
+}
