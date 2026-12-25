@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midnight at the Moth &amp; Moon — One Night. Survive It.</title>
+<meta name="description" content="An original FNAF-inspired horror game. One night, 12AM–6AM, at the abandoned Moth & Moon Diner. Watch the cameras. Mind the power. Don't let her see the light.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e8dcc0'/%3E%3Ccircle cx='12' cy='14' r='2' fill='%23111'/%3E%3Ccircle cx='20' cy='14' r='2' fill='%23111'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="vignette"></div>
+<div id="film-grain"></div>
+
+<!-- ============ TITLE ============ -->
+<section id="screen-title" class="screen active">
+  <div class="title-static"></div>
+  <div class="title-inner">
+    <p class="est">EST. 1969 &nbsp;•&nbsp; ROUTE 9 &nbsp;•&nbsp; CLOSED SINCE THE SUMMER OF '74</p>
+    <h1 class="logo">MIDNIGHT<br><span>AT THE</span><br>MOTH &amp; MOON</h1>
+    <p class="tagline">One night. Six hours. She can see your light.</p>
+    <nav class="menu">
+      <button class="menu-btn" id="btn-new">▶ &nbsp;NEW NIGHT</button>
+      <button class="menu-btn" id="btn-how">HOW TO SURVIVE</button>
+      <button class="menu-btn" id="btn-lore">THE '74 INCIDENT</button>
+      <button class="menu-btn small" id="btn-sound-test">♪ SOUND: ON</button>
+    </nav>
+    <p class="title-foot">Headphones recommended. Contains flashing lights &amp; sudden scares.<br>An original fan-made tribute — not affiliated with Scott Cawthon.</p>
+  </div>
+  <div class="mabel-silhouette" aria-hidden="true">
+    <svg viewBox="0 0 200 240"><ellipse cx="100" cy="70" rx="34" ry="40" fill="#0a0a0c"/><ellipse cx="58" cy="110" rx="42" ry="62" fill="#0a0a0c" transform="rotate(24 58 110)"/><ellipse cx="142" cy="110" rx="42" ry="62" fill="#0a0a0c" transform="rotate(-24 142 110)"/><circle cx="88" cy="62" r="5" fill="#ffe9a8"/><circle cx="112" cy="62" r="5" fill="#ffe9a8"/><path d="M70 30 Q60 5 45 8 M130 30 Q140 5 155 8" stroke="#0a0a0c" stroke-width="5" fill="none"/></svg>
+  </div>
+</section>
+
+<!-- ============ HOW TO ============ -->
+<section id="screen-how" class="screen panel-screen">
+  <div class="panel">
+    <h2>HOW TO SURVIVE</h2>
+    <div class="how-grid">
+      <div><h3>🕛 THE NIGHT</h3><p>Survive <b>12AM – 6AM</b>. Each hour gets worse. The clock is your only friend.</p></div>
+      <div><h3>📷 CAMERAS</h3><p>Hover / tap the bottom bar (or press <b>C</b>) to raise the monitor. Click a CAM on the map to view it. Cameras burn power.</p></div>
+      <div><h3>🚪 DOORS</h3><p>Buttons on each side of the office (or <b>Q</b> / <b>E</b>). A closed door blocks anything standing in it — and drains power fast.</p></div>
+      <div><h3>💡 LIGHTS</h3><p>Doorway lights (<b>A</b> / <b>D</b>, or the side buttons) reveal what is standing <i>right there</i>. If you see her — close the door. Now.</p></div>
+      <div><h3>🔋 POWER</h3><p>Everything drains the diner's dying generator. At <b>0%</b> the doors fly open and the dark takes over. Don't waste light.</p></div>
+      <div><h3>⌨️ KEYS</h3><p><b>Q/E</b> doors · <b>A/D</b> lights · <b>C</b> cameras · <b>Space</b> also raises cameras · <b>Esc</b> pause · <b>M</b> mute. Move the mouse to look around the office.</p></div>
+    </div>
+    <h3 class="cast-h">KNOW THEM</h3>
+    <div class="cast">
+      <div class="cast-card mabel"><h4>MABEL THE MOTH</h4><p>The diner's mascot. Drawn down the <b>left</b> hallway. She knocks before she enters — once. Shut the left door when she reaches it.</p></div>
+      <div class="cast-card oswald"><h4>OSWALD THE OWL</h4><p>The old night-watchman act. Takes the <b>right</b> hallway — but only moves <b>when no camera is watching him</b>. Keep an eye on him, or keep the right door shut.</p></div>
+      <div class="cast-card usher"><h4>THE USHER</h4><p>Nobody remembers hiring him. If the room goes cold and you hear whispering, he is <b>already inside</b>. Don't stare. Raise the monitor and look anywhere else until he leaves.</p></div>
+    </div>
+    <button class="menu-btn back-btn" data-back>← BACK</button>
+  </div>
+</section>
+
+<!-- ============ LORE ============ -->
+<section id="screen-lore" class="screen panel-screen">
+  <div class="panel newspaper">
+    <p class="news-head">THE HARROW GAZETTE — JULY 19, 1974</p>
+    <h2>DINER CLOSES AFTER “MOTH INCIDENT”</h2>
+    <p>The Moth &amp; Moon Diner, beloved Route 9 landmark, has closed its doors indefinitely following what management calls “an electrical misunderstanding” during the Moon-Moth Festival.</p>
+    <p>Witnesses reported the diner's mascot, <i>Mabel the Moth</i>, “watching the windows” long after closing. The night watchman, Mr. E. Finch, resigned by leaving his keys, his torch, and a note reading only: <b>“SHE SEES THE LIGHT. STOP LEAVING IT ON.”</b></p>
+    <p>The animatronic troupe — Mabel, Oswald the Owl, and a third figure staff insist “was never on the payroll” — has been left in place pending an auction that, curiously, no bidder has ever attended.</p>
+    <p class="news-foot">— The diner has now sat dark for fifty years. Tonight, for one night only, it needs a watchman again. The pay is $120. The previous advertisement ran for one day. Nobody asked why. <span class="redacted">██████</span></p>
+    <button class="menu-btn back-btn" data-back>← BACK</button>
+  </div>
+</section>
+
+<!-- ============ INTRO / PHONE ============ -->
+<section id="screen-intro" class="screen panel-screen">
+  <div class="panel intro-panel">
+    <p class="intro-kicker">NIGHT 1 — 12:00 AM</p>
+    <h2>☎ INCOMING MESSAGE…</h2>
+    <p id="phone-text" class="phone-text"></p>
+    <div class="intro-btns">
+      <button class="menu-btn" id="btn-begin">BEGIN THE NIGHT →</button>
+      <button class="menu-btn small" id="btn-skip-phone">SKIP MESSAGE</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section id="screen-game" class="screen">
+  <div id="office-wrap">
+    <div id="office">
+      <!-- back wall -->
+      <div class="wall-poster poster-left" id="poster-mabel" title="Mabel poster">
+        <div class="poster-art">MABEL<br>THE MOTH</div><div class="poster-nose" id="mabel-nose" title=""></div>
+        <p>“Follow the<br>Moonlight!”</p>
+      </div>
+      <div class="wall-poster poster-right"><div class="poster-art gold">★ EMPLOYEE<br>OF THE<br>MONTH ★</div><p id="eotm-name">E. FINCH<br>1971 – 1974</p></div>
+      <div class="window-blinds"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="desk">
+        <div class="fan"><div class="fan-blades"></div><div class="fan-cage"></div></div>
+        <div class="desk-items"><span class="cup"></span><span class="papers"></span><span class="radio"></span></div>
+        <p class="desk-note">“she sees the light — E.F.”</p>
+      </div>
+      <div id="usher-figure" class="hidden"></div>
+      <div class="doorway doorway-left"><div class="door door-left" id="door-left"></div><div class="doorway-figure" id="fig-left"></div><div class="door-light-beam beam-left"></div></div>
+      <div class="doorway doorway-right"><div class="door door-right" id="door-right"></div><div class="doorway-figure" id="fig-right"></div><div class="door-light-beam beam-right"></div></div>
+    </div>
+  </div>
+
+  <!-- side controls -->
+  <div class="side-controls left">
+    <button class="ctl door-btn" id="btn-door-left">DOOR</button>
+    <button class="ctl light-btn" id="btn-light-left">LIGHT</button>
+  </div>
+  <div class="side-controls right">
+    <button class="ctl door-btn" id="btn-door-right">DOOR</button>
+    <button class="ctl light-btn" id="btn-light-right">LIGHT</button>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div id="clock-box"><span id="clock">12 AM</span><span id="night-label">Night 1</span></div>
+    <div id="power-box">
+      <div class="power-label">POWER <span id="power-pct">100%</span></div>
+      <div class="power-bar"><div id="power-fill"></div></div>
+      <div class="usage">Usage: <span id="usage-pips">▮</span></div>
+    </div>
+    <div id="threat-box" class="hidden">⚠ <span id="threat-text"></span></div>
+  </div>
+  <div id="subtitle"></div>
+  <div id="office-flash"></div>
+
+  <!-- camera monitor -->
+  <div id="monitor" class="hidden">
+    <div id="cam-view">
+      <div id="cam-scene"></div>
+      <div id="cam-figure"></div>
+      <div id="cam-static"></div>
+      <div id="cam-label">CAM 1A — SHOW STAGE</div>
+      <div class="rec">● REC</div>
+      <div id="cam-hint"></div>
+    </div>
+    <div id="cam-map">
+      <p class="map-title">MOTH &amp; MOON — CAMERAS</p>
+      <button class="cam-btn" data-cam="stage">CAM 1A · STAGE</button>
+      <button class="cam-btn" data-cam="dining">CAM 1B · DINING</button>
+      <button class="cam-btn" data-cam="arcade">CAM 2 · ARCADE</button>
+      <button class="cam-btn" data-cam="lefthall">CAM 3 · W. HALL</button>
+      <button class="cam-btn" data-cam="righthall">CAM 4 · E. HALL</button>
+      <button class="cam-btn" data-cam="kitchen">CAM 5 · KITCHEN</button>
+      <button class="cam-btn" data-cam="backroom">CAM 6 · BACKROOM</button>
+      <p class="map-note" id="map-note">Click the faded note in the Backroom… if you dare.</p>
+    </div>
+  </div>
+  <div id="cam-toggle">▴ &nbsp;CAMERAS&nbsp; ▴</div>
+
+  <!-- lore note overlay -->
+  <div id="lore-note" class="hidden"><p id="lore-note-text"></p><button class="menu-btn small" id="lore-note-close">PUT IT BACK</button></div>
+
+  <!-- pause -->
+  <div id="pause-menu" class="hidden">
+    <h2>PAUSED</h2><p>The night is holding its breath.</p>
+    <button class="menu-btn" id="btn-resume">RESUME</button>
+    <button class="menu-btn" id="btn-quit">ABANDON NIGHT</button>
+  </div>
+</section>
+
+<!-- ============ JUMPSCARE / END SCREENS ============ -->
+<section id="screen-scare" class="screen"><div id="scare-face"></div></section>
+
+<section id="screen-gameover" class="screen end-screen">
+  <div class="title-static"></div>
+  <h1 class="gameover-h">GAME OVER</h1>
+  <p id="death-cause" class="death-cause"></p>
+  <p id="death-stats" class="death-stats"></p>
+  <div class="end-btns"><button class="menu-btn" id="btn-retry">TRY AGAIN</button><button class="menu-btn" id="btn-menu-1">TITLE</button></div>
+</section>
+
+<section id="screen-win" class="screen end-screen">
+  <div id="win-clock">5 AM</div>
+  <div id="win-body" class="hidden">
+    <h1 class="win-h">6 AM</h1>
+    <p class="win-sub">You survived the night at the Moth &amp; Moon.</p>
+    <div class="paycheck">
+      <p>MOTH &amp; MOON DINER — PAYROLL</p><p>Pay to: <b>Night Watchman</b></p>
+      <p>Amount: <b>$120.00</b></p><p class="memo">Memo: hazard pay. do not return. she remembers you.</p>
+    </div>
+    <p id="win-stats" class="death-stats"></p>
+    <div class="end-btns"><button class="menu-btn" id="btn-harder">☠ ONE MORE NIGHT (HARDER)</button><button class="menu-btn" id="btn-menu-2">TITLE</button></div>
+  </div>
+</section>
+
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

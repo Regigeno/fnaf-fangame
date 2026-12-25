@@ -1,0 +1,7 @@
+{
+  "name": "midnight-at-the-moth-and-moon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An original FNAF-inspired horror game. One night at the abandoned Moth & Moon Diner.",
+  "scripts": { "start": "node server.js", "dev": "node server.js" }
+}

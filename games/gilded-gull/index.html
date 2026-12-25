@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Night Watch at the Gilded Gull</title>
+<meta name="description" content="A FNAF-inspired survival horror fangame. Survive the night shift at a fog-drowned seaside arcade.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hidden">
+    <div id="hud-power">
+      <div id="power-label">POWER <span id="power-pct">100</span>%</div>
+      <div id="power-bar"><div id="power-fill"></div></div>
+      <div id="usage"><span class="u-label">USAGE</span><span id="usage-pips"></span></div>
+    </div>
+    <div id="hud-clock">
+      <div id="clock-hour">12 AM</div>
+      <div id="clock-night">Night 1</div>
+    </div>
+    <div id="phonelog" class="hidden">
+      <div id="phonelog-head">— WATCHMAN'S LOG · ELIAS ROOK —</div>
+      <div id="phonelog-text"></div>
+      <div id="phonelog-skip"><span id="phonelog-close">✕ dismiss</span></div>
+    </div>
+  </div>
+
+  <!-- Title menu -->
+  <div id="menu" class="screen">
+    <div class="menu-inner">
+      <div id="title-block">
+        <div id="title-top">NIGHT WATCH AT THE</div>
+        <div id="title-main">GILDED&nbsp;GULL</div>
+        <div id="title-sub">a five nights inspired tale of the tide</div>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-start" class="mbtn">Begin the Night</button>
+        <button id="btn-custom" class="mbtn locked">Custom Tide <span id="custom-lock">🔒</span></button>
+        <button id="btn-howto" class="mbtn">How to Play</button>
+        <button id="btn-mute" class="mbtn small">Sound: ON</button>
+      </div>
+      <div id="menu-footer">
+        <span id="menu-hint">headphones recommended · best on desktop</span>
+      </div>
+    </div>
+    <div id="menu-static"></div>
+  </div>
+
+  <!-- How to play -->
+  <div id="howto" class="screen hidden">
+    <div class="panel">
+      <h2>HOW TO PLAY</h2>
+      <div class="howto-cols">
+        <div>
+          <h3>YOUR JOB</h3>
+          <p>Watch the Gilded Gull from <b>12 AM to 6 AM</b>. The mascots wander after closing. Keep them out of your office and keep the <b>Tide Lullaby</b> wound — whatever you do, don't let it stop.</p>
+          <h3>POWER</h3>
+          <p>Doors, lights and the camera monitor all drain one shared power supply. When it hits 0%, everything opens… and something will come to keep you company in the dark.</p>
+          <h3>THE MASCOTS</h3>
+          <p><b>Barnacle Ben</b> — slow, patient, comes from the <b>left</b>.<br>
+          <b>Coral</b> — quick, drawn to the <b>right</b> lamp-light. Check sparingly.<br>
+          <b>Captain Squawk</b> — keep an eye on his perch (CAM 07) or he'll rip out the cameras.<br>
+          <b>The Tidecaller</b> — wind the lullaby from the monitor. If the music dies, so do you.</p>
+        </div>
+        <div>
+          <h3>CONTROLS</h3>
+          <table id="controls-table">
+            <tr><td>Mouse edges / ← →</td><td>look around office</td></tr>
+            <tr><td>Bottom bar / S</td><td>raise &amp; lower monitor</td></tr>
+            <tr><td>1 – 8</td><td>switch camera</td></tr>
+            <tr><td>A / D</td><td>left / right door</td></tr>
+            <tr><td>Q / E</td><td>left / right light</td></tr>
+            <tr><td>Hold WIND (CAM panel)</td><td>wind the lullaby</td></tr>
+            <tr><td>M</td><td>mute</td></tr>
+          </table>
+          <h3>SURVIVAL TIPS</h3>
+          <p>· Check the door lights before you trust the dark.<br>
+          · A closed door is a power leak — open it once they leave.<br>
+          · If you hear something inside the office, it's already too late to watch cameras.</p>
+        </div>
+      </div>
+      <button id="btn-howto-back" class="mbtn">Back</button>
+    </div>
+  </div>
+
+  <!-- Custom night -->
+  <div id="custom" class="screen hidden">
+    <div class="panel">
+      <h2>CUSTOM TIDE</h2>
+      <p class="custom-sub">Set how hard each of them hunts. 0 is asleep. 20 is the storm.</p>
+      <div id="custom-sliders">
+        <div class="cslider"><label>BARNACLE BEN</label><input type="range" id="cs-ben" min="0" max="20" value="10"><span id="csv-ben">10</span></div>
+        <div class="cslider"><label>CORAL</label><input type="range" id="cs-coral" min="0" max="20" value="10"><span id="csv-coral">10</span></div>
+        <div class="cslider"><label>CAPTAIN SQUAWK</label><input type="range" id="cs-squawk" min="0" max="20" value="10"><span id="csv-squawk">10</span></div>
+        <div class="cslider"><label>THE TIDECALLER</label><input type="range" id="cs-tide" min="0" max="20" value="10"><span id="csv-tide">10</span></div>
+      </div>
+      <div class="row-btns">
+        <button id="btn-custom-start" class="mbtn">Begin</button>
+        <button id="btn-custom-back" class="mbtn">Back</button>
+      </div>
+      <p class="custom-note" id="custom-note"></p>
+    </div>
+  </div>
+
+  <!-- Game over -->
+  <div id="gameover" class="screen hidden">
+    <div class="go-inner">
+      <div id="go-title">GAME OVER</div>
+      <div id="go-cause"></div>
+      <div id="go-paper">
+        <div id="go-paper-head">THE TIDELINE GAZETTE</div>
+        <div id="go-paper-body"></div>
+      </div>
+      <button id="btn-go-menu" class="mbtn">Return to Menu</button>
+    </div>
+  </div>
+
+  <!-- 6 AM win -->
+  <div id="win" class="screen hidden">
+    <div class="win-inner">
+      <div id="win-hour">6 AM</div>
+      <div id="win-sub">the tide recedes</div>
+      <div id="win-check">
+        <div class="check-line">GILDED GULL AMUSEMENTS CO. — NIGHT WATCH VOUCHER</div>
+        <div class="check-line" id="win-name">PAY TO: THE NEW WATCHMAN</div>
+        <div class="check-line big" id="win-amount">$120.50</div>
+        <div class="check-line memo" id="win-memo">memo: one night, no refunds</div>
+      </div>
+      <div id="win-extra"></div>
+      <div class="row-btns">
+        <button id="btn-win-again" class="mbtn">Custom Tide</button>
+        <button id="btn-win-menu" class="mbtn">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mute-corner" title="mute (M)">♪</div>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/animatronics.js"></script>
+<script src="js/office.js"></script>
+<script src="js/cameras.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
